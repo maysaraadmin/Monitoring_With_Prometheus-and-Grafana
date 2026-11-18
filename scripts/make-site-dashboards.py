@@ -35,7 +35,8 @@ PROM = os.environ.get('PROM_URL', 'http://localhost:9090')
 PREFIX = 'site-'
 
 # Panels that only make sense on the multi-site board.
-DROP_TITLES = {'All sites', 'Every monitored site', '$site'}
+DROP_TITLES = {'All sites', 'Down', 'Down sites', 'Up', 'Up sites', '$site', 'Sites up', 'Sites down',
+               'Slower than 2 s', 'Certificates expiring < 14 days'}
 
 
 def live_sites():

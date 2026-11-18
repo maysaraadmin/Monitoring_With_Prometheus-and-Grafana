@@ -240,7 +240,7 @@
     {
       "type": "stat",
       "title": "TLS certificate expires in",
-      "description": "Days until the earliest certificate in the chain expires. A negative value means it already has. Only present for targets that actually serve TLS -- an http:// URL that redirects to HTTPS will show one. Blank means no probe has succeeded in the range, so the certificate could not be read -- it does not mean the site has no certificate.",
+      "description": "Days until the earliest certificate in the chain expires. A negative value means it already has. Only present for targets that actually serve TLS -- an http:// URL that redirects to HTTPS will show one. Blank means no probe has succeeded in the range, so the certificate could not be read -- it does not mean the site has no certificate. \"No HTTPS\" means the probe succeeded over plain http:// without being redirected to HTTPS, so there is no certificate to check.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -254,7 +254,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(probe_ssl_earliest_cert_expiry{instance=\"https://stmoritzcos.com\"} - time()) / 86400",
+          "expr": "(probe_ssl_earliest_cert_expiry{instance=\"https://stmoritzcos.com\"} - time()) / 86400 or ((probe_http_ssl{instance=\"https://stmoritzcos.com\"} == 0 and probe_success{instance=\"https://stmoritzcos.com\"} == 1) * 0 - 99999)",
           "instant": true,
           "legendFormat": "days",
           "datasource": {
@@ -284,7 +284,19 @@
                 "value": 30
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-99999": {
+                  "text": "No HTTPS",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -517,7 +529,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -585,7 +597,7 @@
           },
           "gridPos": {
             "x": 6,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -650,7 +662,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -715,7 +727,7 @@
           },
           "gridPos": {
             "x": 18,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -779,7 +791,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -843,7 +855,7 @@
           },
           "gridPos": {
             "x": 6,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -907,7 +919,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -972,7 +984,7 @@
           },
           "gridPos": {
             "x": 18,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -1037,7 +1049,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 39,
             "w": 12,
             "h": 7
           },
@@ -1090,7 +1102,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 35,
+            "y": 39,
             "w": 12,
             "h": 7
           },
@@ -1168,7 +1180,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 46,
             "w": 12,
             "h": 7
           },
@@ -1217,7 +1229,7 @@
           "title": "How to read a failure here",
           "gridPos": {
             "x": 12,
-            "y": 42,
+            "y": 46,
             "w": 12,
             "h": 7
           },

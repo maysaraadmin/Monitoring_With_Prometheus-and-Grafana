@@ -9,7 +9,7 @@
   "timezone": "browser",
   "editable": true,
   "schemaVersion": 39,
-  "version": 7,
+  "version": 9,
   "refresh": "1m",
   "time": {
     "from": "now-24h",
@@ -61,9 +61,9 @@
       "panels": []
     },
     {
-      "type": "table",
-      "title": "Every monitored site",
-      "description": "All monitored sites, regardless of the dropdown. Sorted so anything DOWN is at the top. Click any column header to re-sort -- \"Cert expires\" is the other useful one. Sites come from prometheus/targets/sites.yml.",
+      "type": "stat",
+      "title": "Sites up",
+      "description": "Sites whose latest probe succeeded.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -71,8 +71,248 @@
       "gridPos": {
         "x": 0,
         "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(probe_success == 1) or vector(0)",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Sites down",
+      "description": "Sites whose latest probe failed. They are at the top of the table below.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(probe_success == 0) or vector(0)",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Slower than 2 s",
+      "description": "Sites whose latest full response (DNS to last byte) took over 2 seconds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(probe_duration_seconds > 2) or vector(0)",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Certificates expiring < 14 days",
+      "description": "HTTPS sites whose certificate expires within 14 days (or already has). Sort the table by \"Cert expires\" to find them.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count((probe_ssl_earliest_cert_expiry - time()) / 86400 < 14) or vector(0)",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Down",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
         "w": 24,
-        "h": 8
+        "x": 0,
+        "y": 5
+      },
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Down sites",
+      "description": "Sites whose latest probe failed. Empty means everything is up. Click a site name to open it below.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 10
       },
       "targets": [
         {
@@ -114,6 +354,16 @@
             "type": "prometheus",
             "uid": "${DS_PROM}"
           }
+        },
+        {
+          "refId": "Uptime",
+          "expr": "avg by (instance, role) (avg_over_time(probe_success[$__range])) * 100",
+          "instant": true,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          }
         }
       ],
       "transformations": [
@@ -135,8 +385,36 @@
               "Value #Up": "Status",
               "Value #Code": "HTTP",
               "Value #Latency": "Response",
-              "Value #CertDays": "Cert expires"
+              "Value #CertDays": "Cert expires",
+              "Value #Uptime": "Uptime (range)"
+            },
+            "indexByName": {
+              "instance": 0,
+              "role": 1,
+              "Value #Up": 2,
+              "Value #Uptime": 3,
+              "Value #Code": 4,
+              "Value #Latency": 5,
+              "Value #CertDays": 6
             }
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "Status",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": 0
+                  }
+                }
+              }
+            ]
           }
         }
       ],
@@ -146,7 +424,8 @@
             "align": "left",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "filterable": true
           },
           "noValue": "no data"
         },
@@ -259,6 +538,99 @@
                 "value": 0
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime (range)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 99
+                    },
+                    {
+                      "color": "green",
+                      "value": 99.9
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open ${__value.raw}",
+                    "url": "/d/website-monitoring/website-monitoring?${__url_time_range}&var-site=${__value.raw:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Response"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 2
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -277,13 +649,373 @@
     },
     {
       "type": "row",
+      "title": "Up",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "panels": [
+        {
+          "type": "table",
+          "title": "Up sites",
+          "description": "Sites whose latest probe succeeded. Use the column filters to find one; sort by \"Cert expires\" or \"Response\" to spot the next problem. Click a site name to open it below.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 17,
+            "w": 24,
+            "h": 16
+          },
+          "targets": [
+            {
+              "refId": "Up",
+              "expr": "max by (instance, role) (probe_success)",
+              "instant": true,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROM}"
+              }
+            },
+            {
+              "refId": "Code",
+              "expr": "max by (instance, role) (probe_http_status_code)",
+              "instant": true,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROM}"
+              }
+            },
+            {
+              "refId": "Latency",
+              "expr": "max by (instance, role) (probe_duration_seconds)",
+              "instant": true,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROM}"
+              }
+            },
+            {
+              "refId": "CertDays",
+              "expr": "max by (instance, role) ((probe_ssl_earliest_cert_expiry - time()) / 86400)",
+              "instant": true,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROM}"
+              }
+            },
+            {
+              "refId": "Uptime",
+              "expr": "avg by (instance, role) (avg_over_time(probe_success[$__range])) * 100",
+              "instant": true,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROM}"
+              }
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "job": true,
+                  "__name__": true
+                },
+                "renameByName": {
+                  "instance": "Site",
+                  "role": "Role",
+                  "Value #Up": "Status",
+                  "Value #Code": "HTTP",
+                  "Value #Latency": "Response",
+                  "Value #CertDays": "Cert expires",
+                  "Value #Uptime": "Uptime (range)"
+                },
+                "indexByName": {
+                  "instance": 0,
+                  "role": 1,
+                  "Value #Up": 2,
+                  "Value #Uptime": 3,
+                  "Value #Code": 4,
+                  "Value #Latency": 5,
+                  "Value #CertDays": 6
+                }
+              }
+            },
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "any",
+                "filters": [
+                  {
+                    "fieldName": "Status",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true
+              },
+              "noValue": "no data"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Status"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "UP",
+                            "color": "green",
+                            "index": 0
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "DOWN",
+                            "color": "red",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Response"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Cert expires"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "d"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 14
+                        },
+                        {
+                          "color": "green",
+                          "value": 30
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "HTTP"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Uptime (range)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 99
+                        },
+                        {
+                          "color": "green",
+                          "value": 99.9
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Site"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open ${__value.raw}",
+                        "url": "/d/website-monitoring/website-monitoring?${__url_time_range}&var-site=${__value.raw:percentencode}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Response"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 1
+                        },
+                        {
+                          "color": "red",
+                          "value": 2
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "footer": {
+              "show": false
+            },
+            "sortBy": [
+              {
+                "displayName": "Status",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
       "title": "$site",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 9
+        "y": 17
       },
       "panels": []
     },
@@ -297,7 +1029,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 18,
         "w": 6,
         "h": 4
       },
@@ -374,7 +1106,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 10,
+        "y": 18,
         "w": 6,
         "h": 4
       },
@@ -441,7 +1173,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 10,
+        "y": 18,
         "w": 6,
         "h": 4
       },
@@ -498,21 +1230,21 @@
     {
       "type": "stat",
       "title": "TLS certificate expires in",
-      "description": "Days until the earliest certificate in the chain expires. A negative value means it already has. Only present for targets that actually serve TLS -- an http:// URL that redirects to HTTPS will show one. Blank means no probe has succeeded in the range, so the certificate could not be read -- it does not mean the site has no certificate.",
+      "description": "Days until the earliest certificate in the chain expires. A negative value means it already has. Only present for targets that actually serve TLS -- an http:// URL that redirects to HTTPS will show one. Blank means no probe has succeeded in the range, so the certificate could not be read -- it does not mean the site has no certificate. \"No HTTPS\" means the probe succeeded over plain http:// without being redirected to HTTPS, so there is no certificate to check.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
       },
       "gridPos": {
         "x": 18,
-        "y": 10,
+        "y": 18,
         "w": 6,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "(probe_ssl_earliest_cert_expiry{instance=\"$site\"} - time()) / 86400",
+          "expr": "(probe_ssl_earliest_cert_expiry{instance=\"$site\"} - time()) / 86400 or ((probe_http_ssl{instance=\"$site\"} == 0 and probe_success{instance=\"$site\"} == 1) * 0 - 99999)",
           "instant": true,
           "legendFormat": "days",
           "datasource": {
@@ -542,7 +1274,19 @@
                 "value": 30
               }
             ]
-          }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-99999": {
+                  "text": "No HTTPS",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -570,7 +1314,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 22,
         "w": 24,
         "h": 5
       },
@@ -653,7 +1397,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 27,
         "w": 12,
         "h": 7
       },
@@ -706,7 +1450,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 19,
+        "y": 27,
         "w": 12,
         "h": 7
       },
@@ -762,7 +1506,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 34
       },
       "panels": [
         {
@@ -775,7 +1519,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -843,7 +1587,7 @@
           },
           "gridPos": {
             "x": 6,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -908,7 +1652,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -973,7 +1717,7 @@
           },
           "gridPos": {
             "x": 18,
-            "y": 27,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -1037,7 +1781,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -1101,7 +1845,7 @@
           },
           "gridPos": {
             "x": 6,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -1165,7 +1909,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -1230,7 +1974,7 @@
           },
           "gridPos": {
             "x": 18,
-            "y": 31,
+            "y": 35,
             "w": 6,
             "h": 4
           },
@@ -1295,7 +2039,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 39,
             "w": 12,
             "h": 7
           },
@@ -1348,7 +2092,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 35,
+            "y": 39,
             "w": 12,
             "h": 7
           },
@@ -1426,7 +2170,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 46,
             "w": 12,
             "h": 7
           },
@@ -1475,7 +2219,7 @@
           "title": "How to read a failure here",
           "gridPos": {
             "x": 12,
-            "y": 42,
+            "y": 46,
             "w": 12,
             "h": 7
           },
