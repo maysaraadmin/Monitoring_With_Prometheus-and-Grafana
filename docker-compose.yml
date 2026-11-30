@@ -5,6 +5,7 @@ volumes:
   prometheus_data: {}
   grafana_data: {}
   alertmanager-data: {}
+  loki_data: {}
 
 services:
   node-exporter:
@@ -98,5 +99,33 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana
+    networks:
+      - monitoring
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+    # No published port, deliberately. Loki has auth disabled; Grafana and
+    # Alloy reach it as loki:3100 over the `monitoring` network.
+    networks:
+      - monitoring
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    restart: unless-stopped
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read-only mount, but the Docker API is still root-equivalent on the
+      # host: anything that compromises this container controls Docker.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
     networks:
       - monitoring
