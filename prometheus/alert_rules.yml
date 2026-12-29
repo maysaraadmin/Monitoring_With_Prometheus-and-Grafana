@@ -108,6 +108,7 @@ groups:
       expr: |
         abs(content_probe_http_uncompressed_body_length - content_probe_http_uncompressed_body_length offset 1h)
           / (content_probe_http_uncompressed_body_length offset 1h > 0) > 0.3
+          and content_probe_http_uncompressed_body_length > 0   # 0 is a failed probe, not a smaller page
       for: 0m
       labels:
         severity: warning

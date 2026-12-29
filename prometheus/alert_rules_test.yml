@@ -12,6 +12,9 @@ tests:
       # Page halves in size at 60m.
       - series: 'content_probe_http_uncompressed_body_length{instance="https://nazih.com"}'
         values: '165000x11 80000x4'
+      # A failed probe reports size 0; that is an outage, not a changed page.
+      - series: 'content_probe_http_uncompressed_body_length{instance="https://nazih.com/brands"}'
+        values: '145000x11 0x4'
       # Watcher reports a changed page at 10m, and never completes another run.
       - series: 'site_watch_changed{kind="page",url="https://nazih.com/contact"}'
         values: '0 0 1x13'

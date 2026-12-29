@@ -38,7 +38,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 DATA = os.environ.get('SITE_WATCH_DATA', '/data')
 BASELINE = os.path.join(DATA, 'baseline.json.gz')
 INTERVAL = int(os.environ.get('SITE_WATCH_INTERVAL', 3600))   # seconds between runs
-DELAY = float(os.environ.get('SITE_WATCH_DELAY', 1))          # between requests: never a burst
+# 3s, not 1s: at one request a second the server started refusing connections, which
+# also failed the 5-minute uptime probes of the same site.
+DELAY = float(os.environ.get('SITE_WATCH_DELAY', 3))          # between requests: never a burst
 SAMPLES = int(os.environ.get('SITE_WATCH_SAMPLES', 4))        # fetches per page while learning
 MAX_PAGES = int(os.environ.get('SITE_WATCH_MAX_PAGES', 400))
 MAX_IMAGES = int(os.environ.get('SITE_WATCH_MAX_IMAGES', 600))
