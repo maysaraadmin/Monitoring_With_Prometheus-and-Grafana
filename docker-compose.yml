@@ -88,6 +88,10 @@ services:
     container_name: site-watch
     restart: unless-stopped
     command: ['python', '-u', '/app/site-watch.py', 'https://nazih.com/']
+    # One request every 20s. Measured 2026-12-29: at one every ~6s, 8% of the 5-minute
+    # probes of nazih.com failed; with the watcher paused, 1%. A full run is ~5.5 hours.
+    environment:
+      - SITE_WATCH_DELAY=20
     volumes:
       - ./scripts/site-watch.py:/app/site-watch.py:ro
       - ./site-watch:/data

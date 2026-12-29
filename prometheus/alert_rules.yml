@@ -127,10 +127,10 @@ groups:
         description: "{{ $labels.url }} no longer matches its baseline. `docker logs site-watch` shows the lines that changed. If the change is yours, delete site-watch/baseline.json.gz and run `docker compose restart site-watch` to learn the site again."
 
     - alert: SiteWatchStalled
-      expr: site_watch_baseline_ready == 1 and time() - site_watch_last_run_timestamp_seconds > 3 * 3600
+      expr: site_watch_baseline_ready == 1 and time() - site_watch_last_run_timestamp_seconds > 10 * 3600   # a run takes ~5.5h, then waits 1h
       for: 0m
       labels:
         severity: warning
       annotations:
-        summary: The page-change watcher has not finished a run in 3 hours
+        summary: The page-change watcher has not finished a run in 10 hours
         description: "Nothing is checking nazih.com for changed pages. See `docker logs site-watch`."
