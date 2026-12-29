@@ -35,7 +35,7 @@ Status recorded 2026-11-16 against commit `d052b8e`.
 |---|---|---|---|---|---|
 | T0.4.1 | AC0.4.1 | static | `promtool check rules /etc/prometheus/alert_rules.yml` | "SUCCESS: 4 rules found", exit 0 | ✅ |
 | T0.4.2 | AC0.4.2 | static | `amtool check-config /config/alertmanager.yml` | SUCCESS, 1 receiver, 0 inhibit rules | ✅ |
-| T0.4.3 | AC0.4.3 | integration | `/api/v1/alerts` after the `dummy_node` target has been down 15s | `InstanceDown` state `firing` for `localhost:1234` | ✅ |
+| T0.4.3 | AC0.4.3 | integration | `/api/v1/alerts` after a scrape target has been down 15s (`docker compose stop node-exporter`; `dummy_node` was removed, D-019) | `InstanceDown` state `firing` for that target | ⬜ not re-run since `dummy_node` was removed |
 | T0.4.4 | AC0.4.4 | integration | `GET :9093/api/v2/alerts` | the firing Prometheus alerts also listed in Alertmanager | ⬜ not yet run — but Alertmanager is now scraped, and its `alertmanager_notifications_failed_total{integration="email"}` shows non-zero failures, which proves alerts are reaching it |
 | T0.4.5 | AC0.4.5 | manual | let an alert fire and check the on-call inbox | email arrives | ❌ fails: Gmail `535 BadCredentials` in `docker logs alertmgr` (G-001) |
 | T0.4.6 | G-002 | static | assert `HostMemoryIsUnderutilized` does not fire on a healthy host | rule should not be firing | ✅ **passes since 2026-11-16** — rewritten as a ratio with `for: 1w` (D-015); state is now `pending`, not firing |

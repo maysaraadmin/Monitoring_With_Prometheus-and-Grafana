@@ -26,10 +26,6 @@ scrape_configs:
     static_configs:
       - targets: ['alertmanager:9093']
 
-  - job_name: 'dummy_node'
-    static_configs:
-      - targets: ['localhost:1234']
-
   # Remote VPS host metrics. Targets live in prometheus/targets/vps.yml, which
   # is gitignored: this repo is public and the file holds real addresses (S7.5).
   # Copy targets/vps.yml.example to targets/vps.yml and add your servers, then

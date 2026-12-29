@@ -41,7 +41,7 @@ reader of the article sees the alerting path work without breaking anything real
 **Consequence to respect:** Two alerts are *expected* to be firing at all times. Anyone judging
 the health of this stack by "are there alerts" will be misled, and so will the on-call once
 notifications work. Revisit in Sprint 2.
-**Status:** Active
+**Status:** Superseded by D-016 (probe target) and D-019 (scrape target)
 
 ## D-005 Gmail SMTP for notifications (2023-08-26) *(recorded retroactively)*
 **Decision:** A single Alertmanager receiver sending email through `smtp.gmail.com:587`.
@@ -280,4 +280,14 @@ script is next run, then the edit is gone. Edit `websites.json` instead.
 **Rejected alternatives:** Grafana's panel `repeat` on a variable — gives repeated panels inside
 one dashboard, not separate dashboards with their own URLs, which is what was asked for.
 Hand-copying per site — N copies to maintain.
+**Status:** Active
+
+## D-019 The deliberately-down scrape target is removed (2026-12-29)
+**Decision:** The `dummy_node` scrape job (`localhost:1234`) has been removed from
+`prometheus/prometheus.yml` on the user's instruction.
+**Supersedes:** the remaining half of **D-004**. Nothing in the stack fails on purpose any more.
+**Why:** same reasoning as D-016 -- an `InstanceDown` alert that always fires is noise on a
+stack that monitors real sites.
+**Consequence to respect:** `InstanceDown` no longer fires on a fresh install, so T0.4.3 needs a
+real target stopped (for example `docker compose stop node-exporter`) to exercise it.
 **Status:** Active

@@ -107,7 +107,7 @@ the Node Exporter dashboard already present, with no manual clicks.
 
 ### F0.4.1 Alert rules
 - [x] Four rules in four groups: `InstanceDown`, `HostMemoryIsUnderutilized`, `BlackboxProbeHttpFailure`, `BlackboxSslCertificateWillExpireSoon`
-- [x] `dummy_node` job scraping `localhost:1234`, down on purpose to demonstrate `InstanceDown`
+- [x] `dummy_node` job scraping `localhost:1234`, down on purpose to demonstrate `InstanceDown` — removed 2026-12-29 (D-019)
 
 ### F0.4.2 Alertmanager routing
 - [x] Prometheus `alerting:` block targets `alertmanager:9093`
@@ -238,7 +238,7 @@ channel), plus a decision on what `HostMemoryIsUnderutilized` was meant to detec
 - AC2.2.2: Given the rule text, when the description is compared to the expression, then both state the same number of days.
 
 ### F2.3 Make the deliberate demonstrations read as deliberate
-- [ ] Keep `dummy_node` and the failing blackbox target (D-004), but rename or label them so an operator sees at a glance that they are intentional — for example a `purpose: demo` label
+- [ ] *(Obsolete: both demo targets were removed, D-016 and D-019.)* Keep `dummy_node` and the failing blackbox target (D-004), but rename or label them so an operator sees at a glance that they are intentional — for example a `purpose: demo` label
 - [ ] Add that label to the alert annotations, so a notification about them is self-explanatory
 
 **Acceptance criteria**
