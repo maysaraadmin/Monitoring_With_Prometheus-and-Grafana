@@ -97,3 +97,8 @@ scrape_configs:
         regex: 'probe_(.*)'
         target_label: __name__
         replacement: 'content_probe_$1'
+
+  # Page and image change detection for nazih.com, from the site-watch container.
+  - job_name: 'site_watch'
+    static_configs:
+      - targets: ['site-watch:9117']

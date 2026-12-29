@@ -12,3 +12,6 @@ secrets/
 # this repo is public (S7.5, S7.7). The .example twins are committed instead.
 prometheus/targets/vps.yml
 prometheus/targets/sites.yml
+
+# Learned copy of the watched site's pages (scripts/site-watch.py). Regenerated on start.
+site-watch/

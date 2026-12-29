@@ -114,3 +114,22 @@ groups:
       annotations:
         summary: Page size changed by more than 30% in an hour (instance {{ $labels.instance }})
         description: "The page is much larger or smaller than an hour ago. Expected after a redesign; otherwise check the site.\n  VALUE = {{ $value }} (fraction changed)"
+
+    # From the site-watch container: compares pages and images with a learned baseline.
+    - alert: SitePageOrImageChanged
+      expr: site_watch_changed == 1
+      for: 0m
+      labels:
+        severity: critical
+      annotations:
+        summary: A watched {{ $labels.kind }} changed ({{ $labels.url }})
+        description: "{{ $labels.url }} no longer matches its baseline. `docker logs site-watch` shows the lines that changed. If the change is yours, delete site-watch/baseline.json.gz and run `docker compose restart site-watch` to learn the site again."
+
+    - alert: SiteWatchStalled
+      expr: site_watch_baseline_ready == 1 and time() - site_watch_last_run_timestamp_seconds > 3 * 3600
+      for: 0m
+      labels:
+        severity: warning
+      annotations:
+        summary: The page-change watcher has not finished a run in 3 hours
+        description: "Nothing is checking nazih.com for changed pages. See `docker logs site-watch`."

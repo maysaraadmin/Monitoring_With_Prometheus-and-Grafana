@@ -81,6 +81,19 @@ services:
     networks:
       - monitoring
       
+  # Watches nazih.com's pages and images for changes (scripts/site-watch.py).
+  # No published port: Prometheus scrapes it as site-watch:9117.
+  site-watch:
+    image: python:3-alpine
+    container_name: site-watch
+    restart: unless-stopped
+    command: ['python', '-u', '/app/site-watch.py', 'https://nazih.com/']
+    volumes:
+      - ./scripts/site-watch.py:/app/site-watch.py:ro
+      - ./site-watch:/data
+    networks:
+      - monitoring
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
