@@ -72,3 +72,28 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: blackbox:9115  # The blackbox exporter's real hostname:port.
+
+  # Has the nazih.com homepage been tampered with? Same probe as above but through
+  # the http_nazih_content module, which also checks the page body.
+  - job_name: 'site_content'
+    metrics_path: /probe
+    params:
+      module: [http_nazih_content]
+    scrape_timeout: 20s
+    scrape_interval: 5m
+    static_configs:
+      - targets: ['https://nazih.com']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+    # Renamed to content_probe_*: the site dashboards select probe_* without a job
+    # filter, so a second probe of the same site would be counted as an extra site.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'probe_(.*)'
+        target_label: __name__
+        replacement: 'content_probe_$1'

@@ -49,3 +49,15 @@ modules:
     timeout: 5s
     icmp:
       ttl: 5
+  # Defacement check for nazih.com (used by the site_content job). The probe fails
+  # when the homepage loses its real title or gains a typical defacement phrase.
+  # shortcut: one hardcoded site and its homepage only; add a module per site (or
+  # a real change-detection tool) when more pages need watching.
+  http_nazih_content:
+    prober: http
+    http:
+      preferred_ip_protocol: "ip4"
+      fail_if_body_not_matches_regexp:
+        - '<title>Nazih Cosmetics</title>'
+      fail_if_body_matches_regexp:
+        - '(?i)hacked by|defaced by'

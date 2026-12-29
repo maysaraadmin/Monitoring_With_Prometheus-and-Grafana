@@ -89,3 +89,28 @@ groups:
       annotations:
         summary: Alertmanager is not being scraped
         description: "Prometheus cannot reach Alertmanager, so no alert can reach anyone. This alert itself cannot be delivered -- it is visible only in the Prometheus UI, which is the limit of a single-host setup (see docs/Decisions.md D-014)."
+
+# Is the page still ours? Fed by the site_content job.
+- name: Site_Content
+  rules:
+    - alert: SiteContentTampered
+      expr: content_probe_failed_due_to_regex == 1
+      # Two probes in a row (the job runs every 5m), so one bad response is not an alarm.
+      for: 6m
+      labels:
+        severity: critical
+      annotations:
+        summary: Page content check failed (instance {{ $labels.instance }})
+        description: "The page loaded but its expected title is missing, or it contains a defacement phrase. Open the site and look. If the title was changed on purpose, update http_nazih_content in blackbox/blackbox.yml."
+
+    # Catches a change that keeps the title. The homepage normally varies by well under 1%.
+    - alert: SitePageSizeChanged
+      expr: |
+        abs(content_probe_http_uncompressed_body_length - content_probe_http_uncompressed_body_length offset 1h)
+          / (content_probe_http_uncompressed_body_length offset 1h > 0) > 0.3
+      for: 0m
+      labels:
+        severity: warning
+      annotations:
+        summary: Page size changed by more than 30% in an hour (instance {{ $labels.instance }})
+        description: "The page is much larger or smaller than an hour ago. Expected after a redesign; otherwise check the site.\n  VALUE = {{ $value }} (fraction changed)"
