@@ -82,7 +82,7 @@ scrape_configs:
     scrape_timeout: 20s
     scrape_interval: 5m
     static_configs:
-      - targets: ['https://nazih.com']
+      - targets: ['https://nazih.com', 'https://nazih.com/retail', 'https://nazih.com/brands', 'https://nazih.com/contact']
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
