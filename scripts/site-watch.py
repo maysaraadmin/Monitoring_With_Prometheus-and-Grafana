@@ -46,7 +46,8 @@ PORT = 9117
 UA = 'Mozilla/5.0 (compatible; site-watch)'
 NOT_A_PAGE = re.compile(r'\.(jpe?g|png|gif|webp|svg|ico|pdf|zip|css|js|mp4|docx?|xlsx?)$', re.I)
 
-state = {'ready': 0, 'last_run': 0, 'changed': {}}   # read by the metrics handler
+# last_run starts at process start, so a restart is not mistaken for a stalled watcher.
+state = {'ready': 0, 'last_run': time.time(), 'changed': {}}   # read by the metrics handler
 
 
 def log(*a):
