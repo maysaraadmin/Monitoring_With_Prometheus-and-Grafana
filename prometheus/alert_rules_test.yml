@@ -1,0 +1,53 @@
+# Proves the nazih.com tamper alerts fire. Run:
+#   docker exec prometheus promtool test rules /etc/prometheus/alert_rules_test.yml
+rule_files:
+  - alert_rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 5m
+    input_series:
+      # Title check starts failing at 10m.
+      - series: 'content_probe_failed_due_to_regex{instance="https://nazih.com"}'
+        values: '0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1'
+      # Page halves in size at 60m.
+      - series: 'content_probe_http_uncompressed_body_length{instance="https://nazih.com"}'
+        values: '165000x11 80000x4'
+      # Watcher reports a changed page at 10m, and never completes another run.
+      - series: 'site_watch_changed{kind="page",url="https://nazih.com/contact"}'
+        values: '0 0 1x13'
+      - series: 'site_watch_changed{kind="image",url="https://nazih.com/blocks/a.jpg"}'
+        values: '0x15'
+      - series: 'site_watch_baseline_ready'
+        values: '1x60'
+      - series: 'site_watch_last_run_timestamp_seconds'
+        values: '0x60'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname=~"Site.*", alertstate="firing"})
+        eval_time: 5m
+        exp_samples: []
+      - expr: ALERTS{alertname="SiteContentTampered", alertstate="firing"}
+        eval_time: 20m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SiteContentTampered", alertstate="firing", instance="https://nazih.com", severity="critical"}'
+            value: 1
+      - expr: ALERTS{alertname="SitePageOrImageChanged", alertstate="firing"}
+        eval_time: 11m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SitePageOrImageChanged", alertstate="firing", kind="page", url="https://nazih.com/contact", severity="critical"}'
+            value: 1
+      - expr: count(ALERTS{alertname="SitePageSizeChanged", alertstate="firing"})
+        eval_time: 50m
+        exp_samples: []
+      - expr: count(ALERTS{alertname="SitePageSizeChanged", alertstate="firing"})
+        eval_time: 61m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(ALERTS{alertname="SiteWatchStalled", alertstate="firing"})
+        eval_time: 2h
+        exp_samples: []
+      - expr: count(ALERTS{alertname="SiteWatchStalled", alertstate="firing"})
+        eval_time: 4h
+        exp_samples:
+          - labels: '{}'
+            value: 1
