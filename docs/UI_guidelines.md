@@ -71,8 +71,10 @@ to be simplified. The panels were all individually justified; the problem was th
 earned a place in the *default* view.
 
 - A dashboard's first screen answers the everyday questions only. For a website that is: is it
-  up, is it reliably up, how many probes failed, when does the certificate expire, what has
-  availability looked like, how fast is it, and where does the time go. Seven panels.
+  up, is it reliably up, how many checks failed, when does the certificate expire, what has
+  up/down looked like, and how fast is it. Six panels. (Was seven until 2026-12-31: the phase
+  breakdown "Where the time goes" explains a slowdown rather than reporting one, so it moved
+  into the Diagnostics row, and the titles lost their jargon — "checks", not "probes".)
 - Anything needed only when something is wrong goes in a **collapsed row**. Grafana renders
   nothing inside a collapsed row until it is opened, so it costs no load time and no attention,
   and nothing has to be deleted to get a clean view.

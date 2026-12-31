@@ -33,11 +33,12 @@ Bookmark one URL per site. It is a single templated dashboard, not a file per si
 site appears in the `Site` dropdown as soon as you add it to `sites.yml` — nothing per-site has
 to be created. The top of the page also lists every site at once in one table.
 
-Seven panels per site, answering the everyday questions: is it up, is it reliably up, how many
-probes failed, when does the certificate expire, what has availability looked like, how fast is
-it, and where does the time go (DNS, connect, TLS, server processing, transfer).
+Six panels per site, answering the everyday questions: is it up, is it reliably up, how many
+checks failed, when does the certificate expire, what has up/down looked like, and how fast is
+it.
 
-A **Diagnostics** row sits collapsed at the bottom with twelve more panels — percentiles,
+A **Diagnostics** row sits collapsed at the bottom with thirteen more panels — where the time
+goes (DNS, connect, TLS, server processing, transfer), percentiles,
 failure modes, page size, a latency distribution, connection timings, and a table explaining how
 to read a failure. Collapsed rows render nothing until you open them, so they cost no attention
 until a site actually misbehaves.
