@@ -190,7 +190,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count_over_time((probe_success{instance=\"http://nazih.com\"} == 0)[$__range:30s])",
+          "expr": "count_over_time(probe_success{instance=\"http://nazih.com\"}[$__range]) - sum_over_time(probe_success{instance=\"http://nazih.com\"}[$__range])",
           "legendFormat": "A",
           "datasource": {
             "type": "prometheus",
@@ -462,9 +462,9 @@
       },
       "panels": [
         {
-          "type": "timeseries",
-          "title": "Where the time goes",
-          "description": "The same request broken into its phases: DNS resolve, TCP connect, TLS handshake, server processing, transfer. Stacked, so the top of the stack is the total. This is the panel that tells you WHY a site got slow.",
+          "type": "stat",
+          "title": "Last reply code",
+          "description": "The code the server answered with on the latest check. 200 is normal. \"no reply\" means the request never got an answer.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
@@ -472,64 +472,6 @@
           "gridPos": {
             "x": 0,
             "y": 31,
-            "w": 24,
-            "h": 7
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "probe_http_duration_seconds{instance=\"http://nazih.com\"}",
-              "legendFormat": "{{phase}}",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROM}"
-              }
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "min": 0,
-              "noValue": "no data",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 70,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "normal",
-                  "group": "A"
-                },
-                "axisSoftMin": 0
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom",
-              "calcs": []
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
-          "type": "stat",
-          "title": "HTTP status",
-          "description": "probe_http_status_code. 0 means the request never completed -- DNS, connection or timeout, not a server reply.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROM}"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 38,
             "w": 6,
             "h": 4
           },
@@ -589,34 +531,34 @@
         },
         {
           "type": "stat",
-          "title": "Median response",
-          "description": "quantile_over_time(0.5). Half of all probes were faster than this. Compare with p95 below: if they are far apart the site is inconsistent, which users feel more than a slow average.",
+          "title": "No reply at all",
+          "description": "Checks where the server never answered. Usually a firewall blocking this machine, or the host being unreachable. The site may be fine for everyone else: try it from another network.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
             "x": 6,
-            "y": 38,
+            "y": 31,
             "w": 6,
             "h": 4
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "quantile_over_time(0.5, probe_duration_seconds{instance=\"http://nazih.com\"}[$__range])",
-              "legendFormat": "A",
+              "expr": "count_over_time((probe_http_status_code{instance=\"http://nazih.com\"} == 0)[$__range:5m])",
+              "instant": true,
+              "legendFormat": "v",
               "datasource": {
                 "type": "prometheus",
                 "uid": "${DS_PROM}"
-              },
-              "instant": true
+              }
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "no data",
-              "decimals": 2,
+              "noValue": "0",
+              "decimals": 0,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -630,11 +572,10 @@
                   },
                   {
                     "color": "red",
-                    "value": 3
+                    "value": 5
                   }
                 ]
-              },
-              "unit": "s"
+              }
             },
             "overrides": []
           },
@@ -654,34 +595,34 @@
         },
         {
           "type": "stat",
-          "title": "95th percentile",
-          "description": "19 out of 20 probes were faster than this. This is closer to the worst experience a real visitor gets than the median is.",
+          "title": "Replied, then failed",
+          "description": "Checks where the server answered but the check still failed: an error code such as 500 or 403, or a page that did not finish loading within 20 seconds. The server is reachable but struggling.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
             "x": 12,
-            "y": 38,
+            "y": 31,
             "w": 6,
             "h": 4
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "quantile_over_time(0.95, probe_duration_seconds{instance=\"http://nazih.com\"}[$__range])",
-              "legendFormat": "A",
+              "expr": "count_over_time((probe_success{instance=\"http://nazih.com\"} == 0 and probe_http_status_code{instance=\"http://nazih.com\"} > 0)[$__range:5m])",
+              "instant": true,
+              "legendFormat": "v",
               "datasource": {
                 "type": "prometheus",
                 "uid": "${DS_PROM}"
-              },
-              "instant": true
+              }
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "no data",
-              "decimals": 2,
+              "noValue": "0",
+              "decimals": 0,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -691,15 +632,14 @@
                   },
                   {
                     "color": "yellow",
-                    "value": 2
+                    "value": 1
                   },
                   {
                     "color": "red",
                     "value": 5
                   }
                 ]
-              },
-              "unit": "s"
+              }
             },
             "overrides": []
           },
@@ -720,14 +660,14 @@
         {
           "type": "stat",
           "title": "Status flips",
-          "description": "How many times the site changed between UP and DOWN in the range. A high number means flapping -- intermittently unreachable -- which is harder to diagnose and often worse for users than being cleanly down.",
+          "description": "How many times the site switched between UP and DOWN. A high number means it comes and goes rather than being cleanly down.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
             "x": 18,
-            "y": 38,
+            "y": 31,
             "w": 6,
             "h": 4
           },
@@ -783,34 +723,34 @@
         },
         {
           "type": "stat",
-          "title": "Connection-level failures",
-          "description": "Probes that got NO HTTP reply -- the connection was refused, dropped or timed out before the server said anything. A run of these usually means a firewall is blocking this machine (rate limiting, fail2ban, CSF) or the host is unreachable. It does NOT mean the site is broken for everyone: check from another network before assuming an outage.",
+          "title": "Typical response",
+          "description": "Half of the checks were faster than this.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
             "x": 0,
-            "y": 42,
-            "w": 6,
+            "y": 35,
+            "w": 8,
             "h": 4
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "count_over_time((probe_http_status_code{instance=\"http://nazih.com\"} == 0)[$__range:30s])",
-              "instant": true,
-              "legendFormat": "v",
+              "expr": "quantile_over_time(0.5, probe_duration_seconds{instance=\"http://nazih.com\"}[$__range])",
+              "legendFormat": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "${DS_PROM}"
-              }
+              },
+              "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "0",
-              "decimals": 0,
+              "noValue": "no data",
+              "decimals": 2,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -824,10 +764,11 @@
                   },
                   {
                     "color": "red",
-                    "value": 5
+                    "value": 3
                   }
                 ]
-              }
+              },
+              "unit": "s"
             },
             "overrides": []
           },
@@ -847,34 +788,34 @@
         },
         {
           "type": "stat",
-          "title": "Replied, then failed",
-          "description": "Probes where the server DID start replying but the probe still failed. Two causes, both the server's: a status outside 200-399 (a 500, 403 or WAF rejection), or -- more often -- a 200 that could not finish transferring before the scrape timeout cut it off. The second case means the page starts arriving and then crawls, which page weight alone rarely explains. If this is high while connection-level failures are 0, the host is reachable but struggling.",
+          "title": "Slow response (1 in 20)",
+          "description": "Only 1 check in 20 was slower than this. If it is far above the typical response, the site is inconsistent rather than always slow.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
-            "x": 6,
-            "y": 42,
-            "w": 6,
+            "x": 8,
+            "y": 35,
+            "w": 8,
             "h": 4
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "count_over_time((probe_success{instance=\"http://nazih.com\"} == 0 and probe_http_status_code{instance=\"http://nazih.com\"} > 0)[$__range:30s])",
-              "instant": true,
-              "legendFormat": "v",
+              "expr": "quantile_over_time(0.95, probe_duration_seconds{instance=\"http://nazih.com\"}[$__range])",
+              "legendFormat": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "${DS_PROM}"
-              }
+              },
+              "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "0",
-              "decimals": 0,
+              "noValue": "no data",
+              "decimals": 2,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -884,14 +825,15 @@
                   },
                   {
                     "color": "yellow",
-                    "value": 1
+                    "value": 2
                   },
                   {
                     "color": "red",
                     "value": 5
                   }
                 ]
-              }
+              },
+              "unit": "s"
             },
             "overrides": []
           },
@@ -912,15 +854,15 @@
         {
           "type": "stat",
           "title": "Slowest response",
-          "description": "The worst single probe in the range. If this sits at a flat number equal to the scrape timeout (20s for this job), those probes did not finish -- they were cut off, so the real figure is 'at least this'. Compare with the median: a large gap means the site is inconsistent rather than uniformly slow.",
+          "description": "The slowest single check. Exactly 20 s means it was cut off by the time limit, so the real time was longer.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
-            "x": 12,
-            "y": 42,
-            "w": 6,
+            "x": 16,
+            "y": 35,
+            "w": 8,
             "h": 4
           },
           "targets": [
@@ -975,25 +917,24 @@
           }
         },
         {
-          "type": "stat",
-          "title": "Fastest response",
-          "description": "The best single probe in the range. This is what the site is capable of when nothing is in the way, so it is the realistic target for the median. A low number here with a high median means the slowness is intermittent, not structural.",
+          "type": "timeseries",
+          "title": "Where the time goes",
+          "description": "The response time split into steps: finding the address (resolve), connecting (connect), securing the connection (tls), the server working (processing) and downloading the page (transfer). The biggest colour is where the time goes. Everything at zero means the connection never got through.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
           },
           "gridPos": {
-            "x": 18,
-            "y": 42,
-            "w": 6,
-            "h": 4
+            "x": 0,
+            "y": 39,
+            "w": 24,
+            "h": 7
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "min_over_time(probe_duration_seconds{instance=\"http://nazih.com\"}[$__range])",
-              "instant": true,
-              "legendFormat": "v",
+              "expr": "probe_http_duration_seconds{instance=\"http://nazih.com\"}",
+              "legendFormat": "{{phase}}",
               "datasource": {
                 "type": "prometheus",
                 "uid": "${DS_PROM}"
@@ -1002,47 +943,41 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "unit": "s",
+              "min": 0,
               "noValue": "no data",
-              "decimals": 2,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1
-                  },
-                  {
-                    "color": "red",
-                    "value": 3
-                  }
-                ]
-              },
-              "unit": "s"
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 70,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "mode": "normal",
+                  "group": "A"
+                },
+                "axisSoftMin": 0
+              }
             },
             "overrides": []
           },
           "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "textMode": "value",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           }
         },
         {
           "type": "timeseries",
           "title": "Page size",
-          "description": "Uncompressed body size of the probed URL. Watch it for regressions: when transfer dominates the response-time breakdown, this is the cause, and a sudden step up usually means an unoptimised asset shipped.",
+          "description": "Size of the page. A sudden jump usually means a heavy image or file was added.",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROM}"
@@ -1093,143 +1028,11 @@
           }
         },
         {
-          "type": "heatmap",
-          "title": "Response time distribution",
-          "description": "Each column is a time bucket; brightness is how many probes landed in each latency band. A single bright band means consistent performance. Two separated bands mean the site has two modes -- fast most of the time and very slow the rest -- which an average would hide entirely.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROM}"
-          },
+          "type": "text",
+          "title": "How to read a failure",
           "gridPos": {
             "x": 12,
             "y": 46,
-            "w": 12,
-            "h": 7
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "probe_duration_seconds{instance=\"http://nazih.com\"}",
-              "legendFormat": "latency",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROM}"
-              }
-            }
-          ],
-          "options": {
-            "calculate": true,
-            "calculation": {
-              "yBuckets": {
-                "mode": "size",
-                "value": "0.5"
-              }
-            },
-            "color": {
-              "mode": "scheme",
-              "scheme": "Blues",
-              "steps": 32,
-              "reverse": false,
-              "exponent": 0.5,
-              "fill": "dark-orange"
-            },
-            "cellGap": 2,
-            "yAxis": {
-              "unit": "s",
-              "decimals": 1
-            },
-            "legend": {
-              "show": true
-            },
-            "tooltip": {
-              "mode": "single",
-              "showColorScale": true,
-              "yHistogram": false
-            },
-            "exemplars": {
-              "color": "rgba(255,0,255,0.7)"
-            },
-            "filterValues": {
-              "le": 1e-09
-            },
-            "rowsFrame": {
-              "layout": "auto"
-            },
-            "showValue": "never"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                }
-              }
-            },
-            "overrides": []
-          }
-        },
-        {
-          "type": "timeseries",
-          "title": "Getting connected (TCP and TLS)",
-          "description": "Time to open the TCP connection and complete the TLS handshake, before the site does any work. blackbox records these as 0 when it never got through at all -- so a drop to zero here, rather than a spike, is the signature of a blocked or dropped connection. Steady non-zero values that are simply large mean a distant or loaded server, which is a different problem.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROM}"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 53,
-            "w": 12,
-            "h": 7
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROM}"
-              },
-              "legendFormat": "{{phase}}",
-              "expr": "probe_http_duration_seconds{instance=\"http://nazih.com\", phase=~\"connect|tls|resolve\"}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "min": 0,
-              "noValue": "no data",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 0,
-                "showPoints": "auto",
-                "pointSize": 5,
-                "spanNulls": false,
-                "axisSoftMin": 0
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
-          "type": "text",
-          "title": "How to read a failure here",
-          "gridPos": {
-            "x": 12,
-            "y": 53,
             "w": 12,
             "h": 7
           },
@@ -1239,7 +1042,7 @@
               "language": "plaintext",
               "showLineNumbers": false
             },
-            "content": "**Work down this list before concluding the site is down.**\n\n| What you see | What it usually means |\n|---|---|\n| Connection-level failures high, HTTP-error failures 0 | Nothing reached the server. A firewall is dropping this machine (rate limit, fail2ban, CSF), or the host is unreachable. **The site may be perfectly fine for everyone else.** |\n| HTTP-error failures high | The server replied and refused. Its own problem: 500, 403, a WAF rule. Check the site's error log. |\n| 'Getting connected' drops to 0 | The connection never completed. Same as the first row. |\n| Slowest response pinned at exactly 20s | Probes are being cut off by the scrape timeout, so the true time is *at least* that. Not a measurement, a floor. |\n| Median low, 95th percentile high | Intermittent, not structurally slow. Look for cron jobs, backups, a noisy neighbour on shared hosting. |\n| Transfer dominates 'Where the time goes' | Page weight, not server speed. Check compression and image sizes. |\n\n**This stack only watches while this machine is awake**, so blank stretches in the timeline are gaps in observation, not proven uptime. See `docs/Decisions.md` D-014.\n\n**Before escalating:** load the site from a phone on mobile data. If it works there and not here, the problem is between this machine and the server."
+            "content": "**Work down this list before deciding the site is down.**\n\n| What you see | What it usually means |\n|---|---|\n| \"No reply at all\" is high | Nothing reached the server. A firewall is blocking this machine, or the host is unreachable. **The site may be fine for everyone else.** |\n| \"Replied, then failed\" is high | The server answered with an error, or could not finish sending the page. Its own problem: check the site's error log. |\n| \"Slowest response\" is exactly 20 s | Checks were cut off by the time limit, so the real time was longer. |\n| \"Typical response\" low, \"Slow response\" high | Slow only now and then. Look for cron jobs, backups, a busy shared host. |\n| \"transfer\" is the biggest part of \"Where the time goes\" | The page is heavy, not the server slow. Check compression and image sizes. |\n\n**This only watches while this machine is awake**, so blank stretches are gaps in watching, not proven uptime. See `docs/Decisions.md` D-014.\n\n**Before escalating:** load the site from a phone on mobile data. If it works there and not here, the problem is between this machine and the server."
           }
         }
       ]

@@ -83,3 +83,10 @@ earned a place in the *default* view.
 - Prefer collapsing over deleting. The twelve diagnostic panels were what actually identified a
   33% probe failure rate and told connection drops apart from mid-transfer timeouts. Deleting
   them to tidy the view would have thrown away the only part that explained a real problem.
+  (Trimmed to ten on 2026-12-31, removing only panels that repeated another one: "Getting
+  connected" and the latency heatmap duplicated "Where the time goes" and the response-time
+  tiles, and "Fastest response" was never the figure anyone acted on.)
+- A count of failed checks must count each check once. A subquery like `[$__range:30s]` re-reads
+  the same sample at every step, so when checks moved to every 5 minutes the tiles showed about
+  ten times the real number. Use `count_over_time - sum_over_time` on the raw series where
+  possible, otherwise a subquery step equal to the job's `scrape_interval`.

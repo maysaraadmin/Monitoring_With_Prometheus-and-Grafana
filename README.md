@@ -37,11 +37,10 @@ Six panels per site, answering the everyday questions: is it up, is it reliably 
 checks failed, when does the certificate expire, what has up/down looked like, and how fast is
 it.
 
-A **Diagnostics** row sits collapsed at the bottom with thirteen more panels — where the time
-goes (DNS, connect, TLS, server processing, transfer), percentiles,
-failure modes, page size, a latency distribution, connection timings, and a table explaining how
-to read a failure. Collapsed rows render nothing until you open them, so they cost no attention
-until a site actually misbehaves.
+A **Diagnostics** row sits collapsed at the bottom with ten more panels — how the checks
+failed, typical and slowest response, where the time goes (DNS, connect, TLS, server
+processing, transfer), page size, and a table explaining how to read a failure. Collapsed rows render nothing until you open them, so they cost no
+attention until a site actually misbehaves.
 
 **Want a separate dashboard per site** instead of one with a dropdown? Generate them:
 
